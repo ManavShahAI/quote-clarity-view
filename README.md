@@ -1,0 +1,1 @@
+# quote-clarity-view
