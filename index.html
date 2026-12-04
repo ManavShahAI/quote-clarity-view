@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Clarity View - Prototype</title>
+<style>
+:root{
+  --bg:#f4f1ec; --card:#ffffff; --ink:#1f1d1a; --mute:#6b665f; --line:#e4dfd7;
+  --fixed:#1d6b45; --fixed-bg:#e3f2ea;
+  --may:#8a5a00; --may-bg:#fdf0d5;
+  --out:#4a4f57; --out-bg:#e9ebef;
+  --accent:#1f1d1a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.note{max-width:420px;margin:12px auto 0;padding:0 16px;font-size:12px;color:var(--mute);text-align:center}
+.phone{max-width:420px;margin:10px auto 24px;background:var(--bg);min-height:760px;position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 16px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.top small{color:var(--mute);font-size:12px}
+.top h1{font-size:18px;margin:2px 0 0;font-weight:700}
+.screens{flex:1;padding:14px 16px 90px;overflow:auto}
+.screen{display:none}
+.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.big{font-size:30px;font-weight:800;margin:4px 0 2px}
+.band{font-size:15px;color:var(--mute)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 6px;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.t-fixed{background:var(--fixed-bg);color:var(--fixed)}
+.t-may{background:var(--may-bg);color:var(--may)}
+.t-out{background:var(--out-bg);color:var(--out)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}
+.row:last-child{border-bottom:0}
+.row .n{font-weight:600;font-size:14px}
+.row .s{font-size:12px;color:var(--mute);margin-top:2px}
+.row .p{font-weight:700;font-size:14px;white-space:nowrap;text-align:right}
+.row .p span{display:block;margin-top:5px}
+.h2{font-size:15px;font-weight:700;margin:2px 0 8px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--accent);color:#fff;text-align:center}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--ink);margin-top:8px}
+.btn:focus-visible,.row:focus-visible,.tab:focus-visible,.opt:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+.back{background:none;border:0;font:inherit;font-weight:600;color:var(--ink);padding:0 0 10px;cursor:pointer}
+.why{background:var(--may-bg);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.why.fixedbox{background:var(--fixed-bg)}
+.why.outbox{background:var(--out-bg)}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.gloss{font-size:13px;line-height:1.45}
+.gloss b{display:block;margin-bottom:2px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:#faf8f4}
+.opt .d{font-size:12px;color:var(--mute)}
+.opt .dl{font-weight:700;font-size:13px;white-space:nowrap}
+.cmt{font-size:13px;border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:10px 0}
+.cmt b{font-size:12px}
+.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+.tab{flex:1;border:0;background:none;padding:12px 2px 14px;font:inherit;font-size:11px;font-weight:600;color:var(--mute);cursor:pointer}
+.tab .i{display:block;font-size:16px;margin-bottom:2px}
+.tab[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.toast{position:absolute;left:16px;right:16px;bottom:78px;background:var(--ink);color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;display:none}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#171614;--card:#201f1c;--ink:#f1eee8;--mute:#a59f95;--line:#34322d;--accent:#f1eee8;
+ --fixed:#7fd1a3;--fixed-bg:#16301f;--may:#f0c777;--may-bg:#3a2c0d;--out:#bcc2cc;--out-bg:#2a2d33}
+ .btn{color:#171614}.opt{background:#201f1c}.opt[aria-pressed="true"]{background:#2a2824}.btn.alt{background:transparent}
+}
+</style>
+</head>
+<body>
+<p class="note">Prototype of the Quote Clarity View. All figures are a made-up sample quote (3BHK, Bengaluru) for illustration.</p>
+<div class="phone" id="phone">
+  <div class="top"><small>Your quote - 3BHK full interiors, Bengaluru</small><h1 id="title">Quote summary</h1></div>
+  <div class="screens">
+
+    <!-- 1 SUMMARY -->
+    <section class="screen on" id="s-summary" aria-label="Quote summary">
+      <div class="card">
+        <div class="label">Quote total today</div>
+        <div class="big" id="base">Rs 14.2 L</div>
+        <div class="label" style="margin-top:10px">Likely final price</div>
+        <div class="big" style="font-size:24px" id="bandBig">Rs 14.0 - 14.8 L</div>
+        <div class="band">after final site measurement</div>
+        <div class="bar" id="bar" role="img" aria-label="Share of quote that is fixed, may change, and not included"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--fixed)"></i><span id="lgF"></span></span>
+          <span><i class="dot" style="background:#d99a1c"></i><span id="lgM"></span></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="h2">Not in this quote</div>
+        <div class="band" style="font-size:13px">Budget about <b id="outRange">Rs 0.4 - 0.9 L</b> separately for civil work, plumbing changes, deep cleaning and debris removal.</div>
+        <button class="btn alt" data-go="detail" style="margin-top:10px">See what is fixed and what can change</button>
+      </div>
+      <button class="btn" data-go="share">Share with family before deciding</button>
+    </section>
+
+    <!-- 2 DETAIL LIST -->
+    <section class="screen" id="s-detail" aria-label="Line items">
+      <div class="card"><div class="h2">Every line, tagged</div>
+        <div class="legend" style="margin-bottom:6px">
+          <span class="tag t-fixed">Fixed</span><span class="tag t-may">May change</span><span class="tag t-out">Not included</span>
+        </div>
+        <div id="list"></div>
+      </div>
+    </section>
+
+    <!-- 2b LINE DETAIL -->
+    <section class="screen" id="s-line" aria-label="Line detail">
+      <button class="back" data-go="detail">&larr; All lines</button>
+      <div class="card" id="lineCard"></div>
+    </section>
+
+    <!-- 3 WHAT IF -->
+    <section class="screen" id="s-what" aria-label="What if I change this">
+      <div class="card">
+        <div class="h2">What if I change this?</div>
+        <div class="band" style="font-size:13px;margin-bottom:10px">Tap a choice. The price updates instantly, no waiting for a revised PDF.</div>
+        <div class="label" style="margin-bottom:6px">Kitchen shutters</div>
+        <div id="g-shutter"></div>
+        <div class="label" style="margin:10px 0 6px">Wardrobe insides</div>
+        <div id="g-ward"></div>
+        <div class="label" style="margin:10px 0 6px">Hardware (hinges, channels)</div>
+        <div id="g-hw"></div>
+      </div>
+      <div class="card">
+        <div class="label">Quote total with your choices</div>
+        <div class="big" id="wTotal">Rs 14.2 L</div>
+        <div class="band" id="wBand">Likely final: Rs 14.0 - 14.8 L</div>
+      </div>
+    </section>
+
+    <!-- 4 SHARE -->
+    <section class="screen" id="s-share" aria-label="Share with family">
+      <div class="card">
+        <div class="h2">Share this quote</div>
+        <div class="band" style="font-size:13px">Your family sees the same page, with the same tags and the same explanations. They can ask questions on any line.</div>
+        <button class="btn" id="copyBtn" style="margin-top:12px">Copy link for WhatsApp</button>
+      </div>
+      <div class="card">
+        <div class="h2">Questions from your family</div>
+        <div class="cmt"><b>Father on "False ceiling":</b><br>Why does this one say "may change"? Is it going to cost more?</div>
+        <div class="cmt" style="border-color:var(--fixed)"><b>Your designer:</b><br>The lighting layout is not final. Once you pick it, we lock this line and it moves to Fixed.</div>
+        <div class="cmt"><b>Friend on "Electrical":</b><br>Is plug point shifting included?</div>
+        <div class="cmt" style="border-color:var(--fixed)"><b>Your designer:</b><br>Basic points are. Shifting existing points is shown as an estimate range on that line.</div>
+      </div>
+      <button class="btn" data-go="summary">Back to summary</button>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status">Link copied (demo)</div>
+  <div class="tabs" role="tablist" aria-label="Prototype steps">
+    <button class="tab" role="tab" data-go="summary" aria-selected="true"><span class="i">&#9776;</span>Summary</button>
+    <button class="tab" role="tab" data-go="detail" aria-selected="false"><span class="i">&#9776;</span>Lines</button>
+    <button class="tab" role="tab" data-go="what" aria-selected="false"><span class="i">&#8644;</span>What if</button>
+    <button class="tab" role="tab" data-go="share" aria-selected="false"><span class="i">&#9993;</span>Share</button>
+  </div>
+</div>
+
+<script>
+// Sample data, in rupees. type: F fixed, M may change, O not included
+var LINES = [
+ {id:'kit', n:'Modular kitchen', s:'BWP plywood, acrylic shutters, branded soft-close hardware', p:360000, t:'F',
+  why:'Materials, finish and hardware brands are all specified in writing, and the size is confirmed from the floor plan.',
+  specs:[['Plywood','BWP (water-resistant)'],['Shutters','Acrylic'],['Hardware','Branded soft-close']]},
+ {id:'mw', n:'Master wardrobe', s:'Sliding doors, laminate finish', p:190000, t:'M', lo:-.05, hi:.05,
+  why:'The wall size can differ slightly after the final site measurement. Expected change: up to 5% either way.',
+  specs:[['Plywood','BWR (moisture-resistant)'],['Finish','Laminate']]},
+ {id:'kw', n:"Kids' wardrobe", s:'Hinged doors, laminate finish', p:130000, t:'M', lo:-.05, hi:.05,
+  why:'Same reason: final measurement. Expected change: up to 5% either way.',
+  specs:[['Plywood','BWR'],['Finish','Laminate']]},
+ {id:'tv', n:'TV unit', s:'Wall panel with storage', p:85000, t:'F',
+  why:'Fixed size and finish, confirmed in the 3D design.', specs:[['Finish','Laminate']]},
+ {id:'ls', n:'Living room storage', s:'Shoe rack and console', p:100000, t:'F',
+  why:'Fixed size and finish, confirmed in the 3D design.', specs:[['Finish','Laminate']]},
+ {id:'fc', n:'False ceiling', s:'Living room and master bedroom', p:160000, t:'M', lo:-.10, hi:.10,
+  why:'The lighting layout is not final yet. Once you choose it, this line locks and moves to Fixed. Expected change: up to 10%.',
+  specs:[['Material','Gypsum board'],['Lighting','Not yet chosen']]},
+ {id:'el', n:'Electrical', s:'Basic points, switches and wiring', p:125000, t:'M', lo:.10, hi:.25,
+  why:'Moving existing plug points depends on what the site measurement finds behind the walls. Expected change: +10% to +25%.',
+  specs:[['Included','Basic points and wiring'],['Estimate','Point shifting']]},
+ {id:'pt', n:'Painting', s:'Two coats, all rooms', p:150000, t:'F',
+  why:'Area and paint quality are confirmed in writing.', specs:[['Paint','Premium emulsion']]},
+ {id:'ds', n:'Design, project manager, delivery', s:'Single point of contact', p:120000, t:'F',
+  why:'Fixed fee.', specs:[]},
+ {id:'out', n:'Civil, plumbing changes, deep cleaning, debris removal', s:'Shown separately so nothing is a surprise', p:0, t:'O', olo:40000, ohi:90000,
+  why:'These depend on the condition of the flat and are not part of this quote. Plan for roughly Rs 0.4 to 0.9 L.',
+  specs:[['Civil work','Not included'],['Plumbing changes','Not included'],['Deep cleaning','Not included'],['Debris removal','Not included']]}
+];
+var GLOSS = {
+ kit:[['BWP vs BWR plywood','BWP resists water and is used for kitchens and bathrooms. BWR resists moisture and is fine for wardrobes. Paying for BWP in a bedroom is usually not needed.']],
+ mw:[['BWR plywood','Moisture-resistant board. Good value for bedroom storage.']],
+ kw:[['BWR plywood','Moisture-resistant board. Good value for bedroom storage.']],
+ el:[['Point shifting','Moving an existing plug or switch to a new wall. Cost depends on wiring behind the wall.']]
+};
+var choices = {shutter:0, ward:0, hw:0};
+var OPTS = {
+ shutter:[['Acrylic (in quote)',0,'Glossy, easy to clean'],['Laminate',-32000,'Matte, lower cost']],
+ ward:[['Standard shelves (in quote)',0,''],['Internal drawers',28000,'Adds 3 drawers per wardrobe']],
+ hw:[['Standard soft-close (in quote)',0,''],['Premium soft-close',45000,'Longer warranty']]
+};
+function lakh(v){return 'Rs '+(v/100000).toFixed(1)+' L';}
+function lakhR(a,b){return 'Rs '+(a/100000).toFixed(1)+' - '+(b/100000).toFixed(1)+' L';}
+function money(v){return 'Rs '+v.toLocaleString('en-IN');}
+function delta(){var d=0;for(var k in choices){d+=OPTS[k][choices[k]][1];}return d;}
+function totals(){
+  var base=0,fixed=0,may=0,lo=0,hi=0,olo=0,ohi=0;
+  LINES.forEach(function(l){
+    if(l.t==='O'){olo=l.olo;ohi=l.ohi;return;}
+    base+=l.p;
+    if(l.t==='F'){fixed+=l.p;lo+=l.p;hi+=l.p;}
+    else{may+=l.p;lo+=l.p*(1+l.lo);hi+=l.p*(1+l.hi);}
+  });
+  var d=delta();
+  return {base:base+d,fixed:fixed,may:may,lo:lo+d,hi:hi+d,olo:olo,ohi:ohi,d:d};
+}
+function tagHtml(t){
+  if(t==='F')return '<span class="tag t-fixed">&#10003; Fixed</span>';
+  if(t==='M')return '<span class="tag t-may">&#9888; May change</span>';
+  return '<span class="tag t-out">&#8856; Not included</span>';
+}
+function render(){
+  var T=totals();
+  document.getElementById('base').textContent=lakh(T.base);
+  document.getElementById('bandBig').textContent=lakhR(T.lo,T.hi);
+  var fp=T.fixed/(T.fixed+T.may)*100;
+  document.getElementById('bar').innerHTML='<i style="width:'+fp+'%;background:var(--fixed)"></i><i style="width:'+(100-fp)+'%;background:#d99a1c"></i>';
+  document.getElementById('lgF').textContent='Fixed '+lakh(T.fixed);
+  document.getElementById('lgM').textContent='May change '+lakh(T.may);
+  document.getElementById('outRange').textContent=lakhR(T.olo,T.ohi);
+  document.getElementById('wTotal').textContent=lakh(T.base);
+  document.getElementById('wBand').textContent='Likely final: '+lakhR(T.lo,T.hi);
+  var h='';
+  LINES.forEach(function(l){
+    var price=l.t==='O'?'Not in quote':money(l.p);
+    var sub=l.t==='M'?'<div class="s">'+l.s+'</div>':'<div class="s">'+l.s+'</div>';
+    h+='<button class="row" data-line="'+l.id+'" aria-label="'+l.n+', '+price+', '+(l.t==='F'?'fixed':l.t==='M'?'may change':'not included')+'"><div><div class="n">'+l.n+'</div>'+sub+'</div><div class="p">'+price+'<span>'+tagHtml(l.t)+'</span></div></button>';
+  });
+  document.getElementById('list').innerHTML=h;
+  document.querySelectorAll('.row').forEach(function(b){b.onclick=function(){openLine(b.getAttribute('data-line'));};});
+}
+function openLine(id){
+  var l=LINES.filter(function(x){return x.id===id;})[0];
+  var box=l.t==='F'?'fixedbox':l.t==='O'?'outbox':'';
+  var h='<div class="label">'+tagHtml(l.t)+'</div><div class="h2" style="margin-top:8px">'+l.n+'</div>';
+  if(l.t==='O'){h+='<div class="band">Roughly '+lakhR(l.olo,l.ohi)+'</div>';}
+  else{
+    h+='<div class="big" style="font-size:24px">'+money(l.p)+'</div>';
+    if(l.t==='M')h+='<div class="band">Could end up between '+money(Math.round(l.p*(1+l.lo)))+' and '+money(Math.round(l.p*(1+l.hi)))+'</div>';
+  }
+  h+='<div class="why '+box+'"><b>Why '+(l.t==='F'?'this is fixed':l.t==='M'?'this may change':'this is not included')+'</b><br>'+l.why+'</div>';
+  if(l.specs.length){h+='<div class="label" style="margin:12px 0 4px">Exactly what you are getting</div>';
+    l.specs.forEach(function(s){h+='<div class="kv"><span>'+s[0]+'</span><b>'+s[1]+'</b></div>';});}
+  if(GLOSS[l.id]){h+='<div class="label" style="margin:14px 0 6px">In plain words</div>';
+    GLOSS[l.id].forEach(function(g){h+='<div class="gloss"><b>'+g[0]+'</b>'+g[1]+'</div>';});}
+  if(l.t==='M'){h+='<button class="btn alt" data-go="share" style="margin-top:12px">Ask my designer or family about this</button>';}
+  document.getElementById('lineCard').innerHTML=h;
+  go('line');
+  bindGo(document.getElementById('lineCard'));
+}
+function buildOpts(key,id){
+  var el=document.getElementById(id);el.innerHTML='';
+  OPTS[key].forEach(function(o,i){
+    var b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',choices[key]===i);
+    var dl=o[1]===0?'No change':(o[1]>0?'+':'-')+money(Math.abs(o[1]));
+    b.innerHTML='<span><b style="font-size:14px">'+o[0]+'</b><br><span class="d">'+o[2]+'</span></span><span class="dl">'+dl+'</span>';
+    b.onclick=function(){choices[key]=i;buildAll();render();};
+    el.appendChild(b);
+  });
+}
+function buildAll(){buildOpts('shutter','g-shutter');buildOpts('ward','g-ward');buildOpts('hw','g-hw');}
+var TITLES={summary:'Quote summary',detail:'Every line, tagged',line:'Line detail',what:'What if I change this?',share:'Share with family'};
+function go(name){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
+  document.getElementById('s-'+name).classList.add('on');
+  document.getElementById('title').textContent=TITLES[name];
+  var tabName=name==='line'?'detail':name;
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.getAttribute('data-go')===tabName);});
+  document.querySelector('.screens').scrollTop=0;
+}
+function bindGo(root){root.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-go'));};});}
+bindGo(document);
+document.getElementById('copyBtn').onclick=function(){
+  var t=document.getElementById('toast');t.style.display='block';setTimeout(function(){t.style.display='none';},1800);
+};
+buildAll();render();
+</script>
+</body>
+</html>
