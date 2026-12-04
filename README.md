@@ -2,7 +2,7 @@
 
 A clickable prototype that helps homeowners understand a home-interior quote before they pay for it.
 
-**Live demo:** https://<your-username>.github.io/quote-clarity-view/ (best viewed on a phone)
+**Live demo:** https://ManavShahAI.github.io/quote-clarity-view/ (best viewed on a phone)
 
 > Prototype built for a product case exercise. All figures are a made-up sample quote, not real pricing.
 
